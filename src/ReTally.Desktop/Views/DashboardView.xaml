@@ -1,0 +1,120 @@
+<UserControl x:Class="ReTally.Desktop.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="960" d:DesignHeight="620">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,28,28">
+
+            <UniformGrid Columns="3">
+                <Border Style="{StaticResource Card}" Margin="0,0,14,0">
+                    <StackPanel>
+                        <TextBlock Text="COMPANIES" Style="{StaticResource StatLabel}" />
+                        <TextBlock Text="{Binding Companies.Count}" Style="{StaticResource StatValue}" />
+                        <TextBlock Text="Kept in this database" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,14,0">
+                    <StackPanel>
+                        <TextBlock Text="ACTIVE COMPANY" Style="{StaticResource StatLabel}" />
+                        <TextBlock Text="{Binding ActiveCompanyLabel}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding ActiveCompanyLabel}" />
+                        <TextBlock Text="Selected in the company list" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="FINANCIAL YEAR" Style="{StaticResource StatLabel}" />
+                        <TextBlock Text="{Binding ActiveFinancialYearLabel}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding ActiveFinancialYearLabel}" />
+                        <TextBlock Text="Open period for voucher entry" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+                <StackPanel>
+                    <TextBlock Text="Selected company" Style="{StaticResource H2}" />
+                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,12,0,16" />
+
+                    <Grid Visibility="{Binding HasSelectedCompany, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Grid.Column="0">
+                            <TextBlock Text="BOOKS BEGIN" Style="{StaticResource StatLabel}" />
+                            <TextBlock Text="{Binding SelectedCompanyBooksBegin}"
+                                       FontSize="14"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="1">
+                            <TextBlock Text="BASE CURRENCY" Style="{StaticResource StatLabel}" />
+                            <TextBlock Text="{Binding SelectedCompanyCurrency}"
+                                       FontSize="14"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="2">
+                            <TextBlock Text="FINANCIAL YEARS" Style="{StaticResource StatLabel}" />
+                            <TextBlock Text="{Binding SelectedCompanyFinancialYearCount}"
+                                       FontSize="14"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,18,0,0">
+                            <TextBlock Text="CREATED" Style="{StaticResource StatLabel}" />
+                            <TextBlock Text="{Binding SelectedCompanyCreated}"
+                                       FontSize="14"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Select a company on the Companies page to see its details here."
+                               Style="{StaticResource MutedText}"
+                               Visibility="{Binding HasNoSelectedCompany, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,20,0,0"
+                    Visibility="{Binding HasNoCompanies, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="Get started" Style="{StaticResource H2}" />
+                    <TextBlock Style="{StaticResource MutedText}"
+                               Margin="0,6,0,14"
+                               TextWrapping="Wrap"
+                               Text="ReTally keeps every company in one local SQLite database. Create the first company to open its books, and the first financial year is created automatically from your books beginning date." />
+                    <Button Content="Create your first company"
+                            Style="{StaticResource PrimaryButton}"
+                            HorizontalAlignment="Left"
+                            Command="{Binding CreateCompanyCommand}" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,451 @@
+<Window x:Class="ReTally.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="clr-namespace:ReTally.Desktop.Views"
+        mc:Ignorable="d"
+        Title="ReTally"
+        Height="780" Width="1240" MinHeight="640" MinWidth="1020"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI"
+        Background="{StaticResource AppBackgroundBrush}">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top bar: Word/Excel-style ribbon -->
+        <Border Grid.Row="0"
+                Background="{StaticResource RibbonBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,0,1">
+            <StackPanel>
+
+                <!-- Ribbon -->
+                <Grid Visibility="{Binding IsTopBarVisible, Converter={StaticResource BoolToVisibility}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Tab strip -->
+                    <Grid Margin="12,6,12,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="ReTally"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Margin="4,0,18,10"
+                                       VerticalAlignment="Bottom"
+                                       Cursor="SizeAll"
+                                       ToolTip="Drag to move the window"
+                                       MouseLeftButtonDown="OnDragAreaMouseLeftButtonDown"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                            <RadioButton Content="Home"
+                                         GroupName="RibbonTabs"
+                                         Style="{StaticResource RibbonTab}"
+                                         IsChecked="{Binding IsHomeRibbonTabSelected, Mode=OneWay}"
+                                         Command="{Binding ShowHomeRibbonTabCommand}" />
+                            <RadioButton Content="View"
+                                         GroupName="RibbonTabs"
+                                         Style="{StaticResource RibbonTab}"
+                                         IsChecked="{Binding IsViewRibbonTabSelected, Mode=OneWay}"
+                                         Command="{Binding ShowViewRibbonTabCommand}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <Border Background="{StaticResource AccentSoftBrush}"
+                                    CornerRadius="12"
+                                    Padding="10,4"
+                                    Margin="0,0,8,0">
+                                <TextBlock Text="{Binding ActiveCompanyLabel}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           MaxWidth="220"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <Button Style="{StaticResource RibbonIconButton}"
+                                    Content="&#xE70E;"
+                                    ToolTip="Hide the top bar (View &#x2192; Window)"
+                                    Command="{Binding ToggleTopBarCommand}" />
+                            <Border Width="1" Height="16" Margin="6,0,6,0" Background="{StaticResource RibbonGroupBorderBrush}" />
+                            <Button x:Name="MinimizeButton"
+                                    Style="{StaticResource WindowButton}"
+                                    Content="&#xE921;"
+                                    ToolTip="Minimize"
+                                    Click="OnMinimizeClick" />
+                            <Button x:Name="MaximizeButton"
+                                    Style="{StaticResource WindowButton}"
+                                    Content="&#xE922;"
+                                    ToolTip="Maximize"
+                                    Click="OnMaximizeClick" />
+                            <Button Style="{StaticResource WindowCloseButton}"
+                                    Content="&#xE8BB;"
+                                    ToolTip="Close"
+                                    Click="OnCloseClick" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Command area -->
+                    <Border Grid.Row="1"
+                            BorderBrush="{StaticResource RibbonGroupBorderBrush}"
+                            BorderThickness="0,1,0,0">
+                        <Grid Margin="14,6,12,2">
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding IsHomeRibbonTabSelected, Converter={StaticResource BoolToVisibility}}">
+                                <Border Style="{StaticResource RibbonGroup}">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE710;"
+                                                    Content="New company"
+                                                    Command="{Binding CreateCompanyCommand}" />
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE72C;"
+                                                    Content="Refresh"
+                                                    Command="{Binding RefreshCommand}" />
+                                        </StackPanel>
+                                        <TextBlock Text="Company" Style="{StaticResource RibbonGroupLabel}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource RibbonGroup}">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE80F;"
+                                                    Content="Dashboard"
+                                                    Command="{Binding ShowDashboardCommand}" />
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE716;"
+                                                    Content="Companies"
+                                                    Command="{Binding ShowCompaniesCommand}" />
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE787;"
+                                                    Content="Financial years"
+                                                    Command="{Binding ShowFinancialYearsCommand}" />
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE8F1;"
+                                                    Content="Accounts"
+                                                    Command="{Binding ShowAccountingCommand}" />
+                                        </StackPanel>
+                                        <TextBlock Text="Navigate" Style="{StaticResource RibbonGroupLabel}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource RibbonGroup}">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE710;"
+                                                    Content="Open year"
+                                                    Command="{Binding AddFinancialYearCommand}" />
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE73E;"
+                                                    Content="Set active"
+                                                    IsEnabled="{Binding CanActivateSelectedFinancialYear}"
+                                                    Command="{Binding ActivateFinancialYearCommand}" />
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE72E;"
+                                                    Content="Close year"
+                                                    IsEnabled="{Binding CanCloseSelectedFinancialYear}"
+                                                    Command="{Binding CloseFinancialYearCommand}" />
+                                        </StackPanel>
+                                        <TextBlock Text="Financial year" Style="{StaticResource RibbonGroupLabel}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding IsViewRibbonTabSelected, Converter={StaticResource BoolToVisibility}}">
+                                <Border Style="{StaticResource RibbonGroup}">
+                                    <StackPanel>
+                                        <StackPanel>
+                                            <ToggleButton Style="{StaticResource RibbonToggle}"
+                                                          Content="Top bar"
+                                                          IsChecked="{Binding IsTopBarVisible, Mode=TwoWay}" />
+                                            <ToggleButton Style="{StaticResource RibbonToggle}"
+                                                          Content="Navigation pane"
+                                                          IsChecked="{Binding IsNavigationPaneVisible, Mode=TwoWay}" />
+                                            <ToggleButton Style="{StaticResource RibbonToggle}"
+                                                          Content="Status bar"
+                                                          IsChecked="{Binding IsStatusBarVisible, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <TextBlock Text="Window" Style="{StaticResource RibbonGroupLabel}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Margin="12,4,0,0" MaxWidth="420">
+                                    <TextBlock Text="Show or hide the parts of the workspace."
+                                               Style="{StaticResource H2}" />
+                                    <TextBlock Text="Turning the top bar off leaves a compact View menu at the top of the window so it can be turned back on."
+                                               Style="{StaticResource MutedText}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Compact bar shown while the top bar is hidden -->
+                <Border Padding="12,4"
+                        Visibility="{Binding IsTopBarHidden, Converter={StaticResource BoolToVisibility}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="ReTally"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="4,0,10,0"
+                                   VerticalAlignment="Center"
+                                   Cursor="SizeAll"
+                                   ToolTip="Drag to move the window"
+                                   MouseLeftButtonDown="OnDragAreaMouseLeftButtonDown"
+                                   Foreground="{StaticResource TextPrimaryBrush}" />
+                        <Menu Background="Transparent"
+                              BorderThickness="0"
+                              Padding="0"
+                              VerticalAlignment="Center">
+                            <MenuItem Header="View"
+                                      FontSize="12"
+                                      Foreground="{StaticResource TextPrimaryBrush}">
+                                <MenuItem Header="Window" IsEnabled="False" />
+                                <MenuItem Header="Top bar"
+                                          IsCheckable="True"
+                                          IsChecked="{Binding IsTopBarVisible, Mode=TwoWay}" />
+                                <MenuItem Header="Navigation pane"
+                                          IsCheckable="True"
+                                          IsChecked="{Binding IsNavigationPaneVisible, Mode=TwoWay}" />
+                                <MenuItem Header="Status bar"
+                                          IsCheckable="True"
+                                          IsChecked="{Binding IsStatusBarVisible, Mode=TwoWay}" />
+                            </MenuItem>
+                        </Menu>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button x:Name="MinimizeButtonCompact"
+                                    Style="{StaticResource WindowButton}"
+                                    Content="&#xE921;"
+                                    ToolTip="Minimize"
+                                    Click="OnMinimizeClick" />
+                            <Button x:Name="MaximizeButtonCompact"
+                                    Style="{StaticResource WindowButton}"
+                                    Content="&#xE922;"
+                                    ToolTip="Maximize"
+                                    Click="OnMaximizeClick" />
+                            <Button Style="{StaticResource WindowCloseButton}"
+                                    Content="&#xE8BB;"
+                                    ToolTip="Close"
+                                    Click="OnCloseClick" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Workspace -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Sidebar / navigation pane -->
+            <Border Grid.Column="0"
+                    Width="244"
+                    Background="{StaticResource SidebarBrush}"
+                    Visibility="{Binding IsNavigationPaneVisible, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="24,28,24,26">
+                        <TextBlock Text="ReTally"
+                                   FontSize="26"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource OnDarkBrush}" />
+                        <TextBlock Text="Double-entry accounting"
+                                   FontSize="11"
+                                   Margin="0,4,0,0"
+                                   Foreground="{StaticResource OnDarkMutedBrush}" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Margin="24,0,24,20">
+                        <Border Height="1" Background="#1F3550" Margin="0,0,0,14" />
+                        <TextBlock Text="DATABASE"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource OnDarkMutedBrush}" />
+                        <TextBlock Text="{Binding DatabasePath}"
+                                   FontSize="10"
+                                   Margin="0,4,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{StaticResource OnDarkMutedBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Margin="12,0">
+                        <TextBlock Text="WORKSPACE"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Margin="12,0,0,8"
+                                   Foreground="{StaticResource OnDarkMutedBrush}" />
+                        <RadioButton Content="Dashboard"
+                                     GroupName="Nav"
+                                     Style="{StaticResource NavItem}"
+                                     IsChecked="{Binding IsDashboardVisible, Mode=OneWay}"
+                                     Command="{Binding ShowDashboardCommand}" />
+                        <RadioButton Content="Companies"
+                                     GroupName="Nav"
+                                     Style="{StaticResource NavItem}"
+                                     IsChecked="{Binding IsCompaniesVisible, Mode=OneWay}"
+                                     Command="{Binding ShowCompaniesCommand}" />
+                        <RadioButton Content="Financial years"
+                                     GroupName="Nav"
+                                     Style="{StaticResource NavItem}"
+                                     IsChecked="{Binding IsFinancialYearsVisible, Mode=OneWay}"
+                                     Command="{Binding ShowFinancialYearsCommand}" />
+
+                        <Border Height="1" Background="#1F3550" Margin="12,16,12,16" />
+
+                        <TextBlock Text="ACCOUNTING"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Margin="12,0,0,8"
+                                   Foreground="{StaticResource OnDarkMutedBrush}" />
+                        <RadioButton Content="Groups &amp; ledgers"
+                                     GroupName="Nav"
+                                     Style="{StaticResource NavItem}"
+                                     IsChecked="{Binding IsAccountingVisible, Mode=OneWay}"
+                                     Command="{Binding ShowAccountingCommand}" />
+                        <RadioButton Content="Vouchers"
+                                     Style="{StaticResource NavItem}"
+                                     IsEnabled="False"
+                                     ToolTip="Arrives with the voucher entry step" />
+                        <RadioButton Content="Trial balance"
+                                     Style="{StaticResource NavItem}"
+                                     IsEnabled="False"
+                                     ToolTip="Arrives with the reports step" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Content area -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0"
+                        Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="28,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding PageTitle}" Style="{StaticResource H1}" />
+                            <TextBlock Text="{Binding PageSubtitle}" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="{StaticResource AccentSoftBrush}"
+                                    CornerRadius="14"
+                                    Padding="12,6"
+                                    Margin="0,0,12,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7"
+                                             Fill="{StaticResource AccentBrush}"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,8,0" />
+                                    <TextBlock Text="{Binding ActiveCompanyLabel}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource AccentBrush}"
+                                               MaxWidth="240"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Border>
+                            <Button Content="New company"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding CreateCompanyCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <views:DashboardView Visibility="{Binding IsDashboardVisible, Converter={StaticResource BoolToVisibility}}" />
+                    <views:CompaniesView Visibility="{Binding IsCompaniesVisible, Converter={StaticResource BoolToVisibility}}" />
+                    <views:FinancialYearsView Visibility="{Binding IsFinancialYearsVisible, Converter={StaticResource BoolToVisibility}}" />
+                    <views:AccountingView Visibility="{Binding IsAccountingVisible, Converter={StaticResource BoolToVisibility}}" />
+
+                    <Border Background="#99FFFFFF" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="Working..."
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
+
+                <Border Grid.Row="2"
+                        Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="28,8"
+                        Visibility="{Binding IsStatusBarVisible, Converter={StaticResource BoolToVisibility}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding ErrorMessage}"
+                                   Foreground="{StaticResource DangerBrush}"
+                                   FontSize="12"
+                                   Margin="24,0,0,0"
+                                   MaxWidth="520"
+                                   TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

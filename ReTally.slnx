@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ReTally.Application/ReTally.Application.csproj" />
+    <Project Path="src/ReTally.Desktop/ReTally.Desktop.csproj" />
+    <Project Path="src/ReTally.Domain/ReTally.Domain.csproj" />
+    <Project Path="src/ReTally.Infrastructure/ReTally.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReTally.Domain.Tests/ReTally.Domain.Tests.csproj" />
+    <Project Path="tests/ReTally.Infrastructure.Tests/ReTally.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,249 @@
+<Window x:Class="ReTally.Desktop.Views.CreateCompanyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Create company"
+        Width="800" Height="720"
+        MinWidth="700" MinHeight="600"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        FontFamily="Segoe UI"
+        Background="{StaticResource AppBackgroundBrush}">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="28,20">
+            <StackPanel>
+                <TextBlock Text="Create company" Style="{StaticResource H1}" />
+                <TextBlock Text="A company owns its own ledgers, vouchers and financial years."
+                           Style="{StaticResource MutedText}"
+                           Margin="0,3,0,0" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="28,20">
+            <StackPanel>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Identification" Style="{StaticResource H2}" Margin="0,0,0,14" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="COMPANY NAME *" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         MaxLength="100"
+                                         Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="MAILING NAME" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         MaxLength="100"
+                                         Text="{Binding MailingName, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="GSTIN" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         MaxLength="15"
+                                         Text="{Binding Gstin, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="PAN" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         MaxLength="10"
+                                         Text="{Binding Pan, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Address" Style="{StaticResource H2}" Margin="0,0,0,14" />
+
+                        <StackPanel>
+                            <TextBlock Text="ADDRESS LINE 1" Style="{StaticResource FieldLabel}" />
+                            <TextBox Style="{StaticResource FormTextBox}"
+                                     MaxLength="200"
+                                     Text="{Binding AddressLine1, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,12,0,0">
+                            <TextBlock Text="ADDRESS LINE 2" Style="{StaticResource FieldLabel}" />
+                            <TextBox Style="{StaticResource FormTextBox}"
+                                     MaxLength="200"
+                                     Text="{Binding AddressLine2, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="CITY" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         MaxLength="200"
+                                         Text="{Binding City, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="STATE" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         MaxLength="200"
+                                         Text="{Binding State, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="PIN CODE" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         MaxLength="20"
+                                         Text="{Binding Pincode, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="COUNTRY" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         MaxLength="200"
+                                         Text="{Binding Country, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="PHONE" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         MaxLength="40"
+                                         Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Margin="0,12,0,0">
+                            <TextBlock Text="EMAIL" Style="{StaticResource FieldLabel}" />
+                            <TextBox Style="{StaticResource FormTextBox}"
+                                     MaxLength="200"
+                                     Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Books" Style="{StaticResource H2}" Margin="0,0,0,14" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="160" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="BOOKS BEGINNING FROM *" Style="{StaticResource FieldLabel}" />
+                                <DatePicker Style="{StaticResource FormDatePicker}"
+                                            SelectedDate="{Binding BooksBeginDate, Mode=TwoWay}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="BASE CURRENCY" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         MaxLength="3"
+                                         Text="{Binding BaseCurrencyCode, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="{StaticResource AccentSoftBrush}"
+                                CornerRadius="6"
+                                Padding="12,8"
+                                Margin="0,14,0,0">
+                            <TextBlock Text="{Binding FinancialYearPreview}"
+                                       FontSize="12"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="28,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        Background="{StaticResource DangerSoftBrush}"
+                        CornerRadius="6"
+                        Padding="12,8"
+                        Margin="0,0,16,0"
+                        VerticalAlignment="Center"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               FontSize="12"
+                               Foreground="{StaticResource DangerBrush}"
+                               TextWrapping="Wrap" />
+                </Border>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="Cancel"
+                            Style="{StaticResource SecondaryButton}"
+                            Margin="0,0,10,0"
+                            Command="{Binding CancelCommand}" />
+                    <Button Content="Create company"
+                            Style="{StaticResource PrimaryButton}"
+                            IsDefault="True"
+                            Command="{Binding SaveCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,27 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userosscache
+
+# Local .NET SDK installed for this workspace
+.dotnet/
+.tools/
+
+# Local databases, smoke-test scratch space and logs
+.smoke/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Agent workspace attachments
+.cloud-attachments/
+
+# IDE
+.vs/
+.idea/
+.vscode/
