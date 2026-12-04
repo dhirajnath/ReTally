@@ -36,9 +36,15 @@ workspace.
 
 ## Install a release
 
-1. Download `ReTally-<version>-win-x64.zip` from the Releases page.
-2. Extract it anywhere, for example `C:\Program Files\ReTally`.
-3. Run `ReTally.exe`.
+Two options:
+
+**Installer (recommended):** download `ReTally-<version>-win-x64-setup.exe` from the Releases page
+and run it. It installs per-user (no administrator rights needed), creates Start Menu and
+(optionally) desktop shortcuts, and adds an entry to "Apps & features" so you can uninstall
+it cleanly. Your books live in `%LOCALAPPDATA%\ReTally\retally.db` and survive an uninstall.
+
+**Portable:** download `ReTally-<version>-win-x64.zip`, extract it anywhere, and run
+`ReTally.exe`.
 
 The application stores its data in `%LOCALAPPDATA%\ReTally\retally.db`. Delete that file to
 start with empty books (a new, migrated database is created on the next launch).
