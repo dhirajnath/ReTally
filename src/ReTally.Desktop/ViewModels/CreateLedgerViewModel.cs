@@ -111,6 +111,8 @@ public partial class CreateLedgerViewModel : ObservableObject
             {
                 ErrorMessage = "Create an account group before adding a ledger.";
             }
+
+            OnPropertyChanged(nameof(HasGroups));
         }
         catch (Exception ex)
         {
