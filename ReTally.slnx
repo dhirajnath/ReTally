@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/ReTally.Domain.Tests/ReTally.Domain.Tests.csproj" />
     <Project Path="tests/ReTally.Infrastructure.Tests/ReTally.Infrastructure.Tests.csproj" />
+    <Project Path="tests/ReTally.Desktop.Tests/ReTally.Desktop.Tests.csproj" />
   </Folder>
 </Solution>
