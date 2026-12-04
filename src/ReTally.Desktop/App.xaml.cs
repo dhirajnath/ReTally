@@ -61,12 +61,14 @@ public partial class App : System.Windows.Application
         services.AddSingleton<ICompanyDialogService, CompanyDialogService>();
         services.AddSingleton<IFinancialYearDialogService, FinancialYearDialogService>();
         services.AddSingleton<IAccountingDialogService, AccountingDialogService>();
+        services.AddSingleton<IBackupDialogService, BackupDialogService>();
 
         services.AddSingleton(provider => new MainWindowViewModel(
             provider.GetRequiredService<ScopedExecutor>(),
             provider.GetRequiredService<ICompanyDialogService>(),
             provider.GetRequiredService<IFinancialYearDialogService>(),
             provider.GetRequiredService<IAccountingDialogService>(),
+            provider.GetRequiredService<IBackupDialogService>(),
             databasePath));
 
         services.AddSingleton<MainWindow>();
@@ -78,6 +80,8 @@ public partial class App : System.Windows.Application
         services.AddTransient<CreateAccountGroupWindow>();
         services.AddTransient<CreateLedgerViewModel>();
         services.AddTransient<CreateLedgerWindow>();
+        services.AddTransient<CreateVoucherViewModel>();
+        services.AddTransient<CreateVoucherWindow>();
 
         return services.BuildServiceProvider();
     }

@@ -34,9 +34,11 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<IAccountingRepository, AccountingRepository>();
+        services.AddScoped<IVoucherRepository, VoucherRepository>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         services.AddScoped<IAuditTrail, AuditTrail>();
         services.AddScoped<IDatabaseInitializer, SqliteDatabaseInitializer>();
+        services.AddScoped<IDatabaseBackupService, SqliteBackupService>();
 
         return services;
     }

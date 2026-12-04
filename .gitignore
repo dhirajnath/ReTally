@@ -21,7 +21,14 @@ obj/
 # Agent workspace attachments
 .cloud-attachments/
 
+# Release packages
+dist/
+artifacts/
+
 # IDE
 .vs/
 .idea/
 .vscode/
+
+# Freebuff workspace metadata
+.freebuff/

@@ -308,6 +308,85 @@ namespace ReTally.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ReTally.Domain.Vouchers.Voucher", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("FinancialYearId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Narration")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("VoucherType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinancialYearId");
+
+                    b.HasIndex("CompanyId", "FinancialYearId", "VoucherType", "Number")
+                        .IsUnique();
+
+                    b.ToTable("Vouchers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Vouchers_Number_Positive", "\"Number\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ReTally.Domain.Vouchers.VoucherLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Credit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Debit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("LedgerId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("VoucherId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LedgerId");
+
+                    b.HasIndex("VoucherId", "LineNumber")
+                        .IsUnique();
+
+                    b.ToTable("VoucherLines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_VoucherLines_Single_Side", "CAST(\"Debit\" AS REAL) >= 0 AND CAST(\"Credit\" AS REAL) >= 0 AND ((CAST(\"Debit\" AS REAL) > 0 AND CAST(\"Credit\" AS REAL) = 0) OR (CAST(\"Credit\" AS REAL) > 0 AND CAST(\"Debit\" AS REAL) = 0))");
+                        });
+                });
+
             modelBuilder.Entity("ReTally.Domain.Accounting.AccountGroup", b =>
                 {
                     b.HasOne("ReTally.Domain.Companies.Company", null)
@@ -367,9 +446,44 @@ namespace ReTally.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ReTally.Domain.Vouchers.Voucher", b =>
+                {
+                    b.HasOne("ReTally.Domain.Companies.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ReTally.Domain.FinancialYears.FinancialYear", null)
+                        .WithMany()
+                        .HasForeignKey("FinancialYearId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ReTally.Domain.Vouchers.VoucherLine", b =>
+                {
+                    b.HasOne("ReTally.Domain.Accounting.Ledger", null)
+                        .WithMany()
+                        .HasForeignKey("LedgerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ReTally.Domain.Vouchers.Voucher", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("VoucherId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ReTally.Domain.Companies.Company", b =>
                 {
                     b.Navigation("FinancialYears");
+                });
+
+            modelBuilder.Entity("ReTally.Domain.Vouchers.Voucher", b =>
+                {
+                    b.Navigation("Lines");
                 });
 #pragma warning restore 612, 618
         }

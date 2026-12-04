@@ -5,6 +5,9 @@
     <Project Path="src/ReTally.Domain/ReTally.Domain.csproj" />
     <Project Path="src/ReTally.Infrastructure/ReTally.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ReTally.Seed/ReTally.Seed.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ReTally.Domain.Tests/ReTally.Domain.Tests.csproj" />
     <Project Path="tests/ReTally.Infrastructure.Tests/ReTally.Infrastructure.Tests.csproj" />

@@ -2,9 +2,12 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
+using ReTally.Application.Abstractions;
 using ReTally.Application.Accounting;
 using ReTally.Application.Companies;
 using ReTally.Application.FinancialYears;
+using ReTally.Application.Reports;
+using ReTally.Application.Vouchers;
 using ReTally.Desktop.Services;
 using ReTally.Domain.Common;
 
@@ -16,18 +19,21 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly ICompanyDialogService _dialogs;
     private readonly IFinancialYearDialogService _yearDialogs;
     private readonly IAccountingDialogService _accountingDialogs;
+    private readonly IBackupDialogService _backupDialogs;
 
     public MainWindowViewModel(
         ScopedExecutor scopes,
         ICompanyDialogService dialogs,
         IFinancialYearDialogService yearDialogs,
         IAccountingDialogService accountingDialogs,
+        IBackupDialogService backupDialogs,
         string databasePath)
     {
         _scopes = scopes;
         _dialogs = dialogs;
         _yearDialogs = yearDialogs;
         _accountingDialogs = accountingDialogs;
+        _backupDialogs = backupDialogs;
         DatabasePath = databasePath;
     }
 
@@ -39,13 +45,21 @@ public partial class MainWindowViewModel : ObservableObject
 
     public ObservableCollection<LedgerListItem> Ledgers { get; } = [];
 
+    public ObservableCollection<VoucherListItem> Vouchers { get; } = [];
+
+    public ObservableCollection<TrialBalanceRow> TrialBalanceRows { get; } = [];
+
     public string DatabasePath { get; }
 
     public string PageTitle => IsDashboardVisible
         ? "Dashboard"
         : IsCompaniesVisible
             ? "Companies"
-            : IsFinancialYearsVisible ? "Financial years" : "Groups & ledgers";
+            : IsFinancialYearsVisible
+                ? "Financial years"
+                : IsVouchersVisible
+                    ? "Vouchers"
+                    : IsTrialBalanceVisible ? "Trial balance" : "Groups & ledgers";
 
     public string PageSubtitle => IsDashboardVisible
         ? "A snapshot of the books currently open on this computer"
@@ -53,7 +67,11 @@ public partial class MainWindowViewModel : ObservableObject
             ? "Create, review and open the companies kept in this database"
             : IsFinancialYearsVisible
                 ? "Open, switch and close the accounting periods of the selected company"
-                : "Build the chart of accounts and file ledgers under the right group";
+                : IsVouchersVisible
+                    ? "Post balanced payment, receipt, journal and contra vouchers"
+                    : IsTrialBalanceVisible
+                        ? "Opening balances and posted vouchers totalled by ledger"
+                        : "Build the chart of accounts and file ledgers under the right group";
 
     public string AccountingCompanyLabel => SelectedCompany?.Name ?? "No company selected";
 
@@ -78,6 +96,34 @@ public partial class MainWindowViewModel : ObservableObject
     public bool HasLedgers => Ledgers.Count > 0;
 
     public bool HasNoLedgers => Ledgers.Count == 0;
+
+    public string VouchersCompanyHint => SelectedCompany is null
+        ? "Select a company to review and post its vouchers."
+        : $"Voucher register for {SelectedCompany.Name} in {SelectedCompany.ActiveFinancialYearName}. " +
+          "Every voucher must balance before it is saved.";
+
+    public string VoucherSummary => Vouchers.Count == 0
+        ? "No vouchers yet"
+        : $"{Vouchers.Count} " + (Vouchers.Count == 1 ? "voucher" : "vouchers") +
+          $" in {SelectedCompany?.ActiveFinancialYearName}";
+
+    public bool HasVouchers => Vouchers.Count > 0;
+
+    public bool HasNoVouchers => Vouchers.Count == 0;
+
+    public bool HasTrialBalance => TrialBalance is not null;
+
+    public bool HasTrialBalanceRows => TrialBalanceRows.Count > 0;
+
+    public bool HasNoTrialBalanceRows => TrialBalanceRows.Count == 0;
+
+    public string TrialBalanceTitle => TrialBalance?.CompanyName
+        ?? SelectedCompany?.Name
+        ?? "No company selected";
+
+    public string TrialBalanceSubtitle => TrialBalance is null
+        ? "Select a company to build its trial balance."
+        : $"{TrialBalance.FinancialYearName}  ·  {TrialBalance.PeriodDisplay}";
 
     public bool HasCompanies => Companies.Count > 0;
 
@@ -144,7 +190,26 @@ public partial class MainWindowViewModel : ObservableObject
     private bool isAccountingVisible;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageTitle))]
+    [NotifyPropertyChangedFor(nameof(PageSubtitle))]
+    private bool isVouchersVisible;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageTitle))]
+    [NotifyPropertyChangedFor(nameof(PageSubtitle))]
+    private bool isTrialBalanceVisible;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTrialBalance))]
+    [NotifyPropertyChangedFor(nameof(TrialBalanceTitle))]
+    [NotifyPropertyChangedFor(nameof(TrialBalanceSubtitle))]
+    private TrialBalanceReport? trialBalance;
+
+    [ObservableProperty]
     private AccountGroupListItem? selectedAccountGroup;
+
+    [ObservableProperty]
+    private VoucherListItem? selectedVoucher;
 
     [ObservableProperty]
     private LedgerListItem? selectedLedger;
@@ -212,10 +277,20 @@ public partial class MainWindowViewModel : ObservableObject
         Ledgers.Clear();
         NotifyAccountingChanged();
 
+        Vouchers.Clear();
+        SelectedVoucher = null;
+        NotifyVouchersChanged();
+
+        TrialBalance = null;
+        TrialBalanceRows.Clear();
+        OnPropertyChanged(nameof(HasTrialBalanceRows));
+        OnPropertyChanged(nameof(HasNoTrialBalanceRows));
+
         if (value is not null)
         {
             _ = LoadFinancialYearsAsync(value.Id);
             _ = ReloadAccountingAsync(value.Id);
+            _ = ReloadVouchersAsync(value.Id);
         }
     }
 
@@ -252,6 +327,8 @@ public partial class MainWindowViewModel : ObservableObject
         IsCompaniesVisible = false;
         IsFinancialYearsVisible = false;
         IsAccountingVisible = false;
+        IsVouchersVisible = false;
+        IsTrialBalanceVisible = false;
     }
 
     [RelayCommand]
@@ -261,6 +338,8 @@ public partial class MainWindowViewModel : ObservableObject
         IsCompaniesVisible = true;
         IsFinancialYearsVisible = false;
         IsAccountingVisible = false;
+        IsVouchersVisible = false;
+        IsTrialBalanceVisible = false;
     }
 
     [RelayCommand]
@@ -270,6 +349,8 @@ public partial class MainWindowViewModel : ObservableObject
         IsCompaniesVisible = false;
         IsFinancialYearsVisible = true;
         IsAccountingVisible = false;
+        IsVouchersVisible = false;
+        IsTrialBalanceVisible = false;
     }
 
     [RelayCommand]
@@ -279,10 +360,87 @@ public partial class MainWindowViewModel : ObservableObject
         IsCompaniesVisible = false;
         IsFinancialYearsVisible = false;
         IsAccountingVisible = true;
+        IsVouchersVisible = false;
+        IsTrialBalanceVisible = false;
 
         if (SelectedCompany is { } company)
         {
             _ = ReloadAccountingAsync(company.Id);
+        }
+    }
+
+    [RelayCommand]
+    private void ShowVouchers()
+    {
+        IsDashboardVisible = false;
+        IsCompaniesVisible = false;
+        IsFinancialYearsVisible = false;
+        IsAccountingVisible = false;
+        IsVouchersVisible = true;
+        IsTrialBalanceVisible = false;
+
+        if (SelectedCompany is { } company)
+        {
+            _ = ReloadVouchersAsync(company.Id);
+        }
+    }
+
+    [RelayCommand]
+    private void ShowTrialBalance()
+    {
+        IsDashboardVisible = false;
+        IsCompaniesVisible = false;
+        IsFinancialYearsVisible = false;
+        IsAccountingVisible = false;
+        IsVouchersVisible = false;
+        IsTrialBalanceVisible = true;
+
+        if (SelectedCompany is { } company)
+        {
+            _ = ReloadTrialBalanceAsync(company.Id);
+        }
+    }
+
+    [RelayCommand]
+    private void RefreshTrialBalance()
+    {
+        if (SelectedCompany is { } company)
+        {
+            _ = ReloadTrialBalanceAsync(company.Id);
+            StatusMessage = "Trial balance refreshed.";
+        }
+    }
+
+    [RelayCommand]
+    private async Task BackupDatabaseAsync()
+    {
+        ErrorMessage = null;
+
+        var suggested = $"retally-backup-{DateTime.Now:yyyy-MM-dd-HHmm}.db";
+        var destination = _backupDialogs.ChooseDestination(suggested);
+        if (string.IsNullOrWhiteSpace(destination))
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var saved = await _scopes.RunAsync(
+                (provider, cancellationToken) =>
+                    provider.GetRequiredService<IDatabaseBackupService>()
+                        .BackupAsync(destination, cancellationToken));
+
+            StatusMessage = $"Database backed up to {saved}.";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Backup failed: {ex.Message}";
+            StatusMessage = "Backup failed.";
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
@@ -328,6 +486,41 @@ public partial class MainWindowViewModel : ObservableObject
 
         await ReloadAccountingAsync(company.Id);
         StatusMessage = "Ledger created with its opening balance.";
+    }
+
+    [RelayCommand]
+    private async Task CreateVoucherAsync()
+    {
+        if (SelectedCompany is not { } company)
+        {
+            ErrorMessage = "Select a company before posting a voucher.";
+            return;
+        }
+
+        if (Ledgers.Count < 2)
+        {
+            ErrorMessage = "Create at least two ledgers before posting a voucher.";
+            return;
+        }
+
+        ErrorMessage = null;
+        if (!await _accountingDialogs.ShowCreateVoucherAsync(company.Id))
+        {
+            return;
+        }
+
+        await ReloadVouchersAsync(company.Id);
+        StatusMessage = "Voucher posted.";
+    }
+
+    [RelayCommand]
+    private void RefreshVouchers()
+    {
+        if (SelectedCompany is { } company)
+        {
+            _ = ReloadVouchersAsync(company.Id);
+            StatusMessage = "Vouchers refreshed.";
+        }
     }
 
     [RelayCommand]
@@ -547,6 +740,76 @@ public partial class MainWindowViewModel : ObservableObject
         {
             ErrorMessage = $"Could not load groups and ledgers: {ex.Message}";
         }
+    }
+
+    private async Task ReloadVouchersAsync(Guid companyId)
+    {
+        try
+        {
+            var vouchers = await _scopes.RunAsync(
+                (provider, cancellationToken) =>
+                    provider.GetRequiredService<IVoucherService>()
+                        .ListAsync(companyId, Guid.Empty, cancellationToken));
+
+            var selectedId = SelectedVoucher?.Id;
+
+            Vouchers.Clear();
+            foreach (var voucher in vouchers)
+            {
+                Vouchers.Add(voucher);
+            }
+
+            SelectedVoucher = Vouchers.FirstOrDefault(voucher => voucher.Id == selectedId)
+                ?? Vouchers.FirstOrDefault();
+
+            NotifyVouchersChanged();
+        }
+        catch (DomainException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Could not load vouchers: {ex.Message}";
+        }
+    }
+
+    private async Task ReloadTrialBalanceAsync(Guid companyId)
+    {
+        try
+        {
+            var report = await _scopes.RunAsync(
+                (provider, cancellationToken) =>
+                    provider.GetRequiredService<ITrialBalanceService>()
+                        .GetAsync(companyId, Guid.Empty, cancellationToken));
+
+            TrialBalance = report;
+
+            TrialBalanceRows.Clear();
+            foreach (var row in report.Rows)
+            {
+                TrialBalanceRows.Add(row);
+            }
+
+            OnPropertyChanged(nameof(HasTrialBalanceRows));
+            OnPropertyChanged(nameof(HasNoTrialBalanceRows));
+        }
+        catch (DomainException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Could not build the trial balance: {ex.Message}";
+        }
+    }
+
+    private void NotifyVouchersChanged()
+    {
+        OnPropertyChanged(nameof(HasVouchers));
+        OnPropertyChanged(nameof(HasNoVouchers));
+        OnPropertyChanged(nameof(VoucherSummary));
+        OnPropertyChanged(nameof(VouchersCompanyHint));
     }
 
     private void NotifyAccountingChanged()

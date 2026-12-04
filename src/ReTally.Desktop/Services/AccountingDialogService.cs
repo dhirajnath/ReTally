@@ -8,6 +8,8 @@ public interface IAccountingDialogService
     Task<bool> ShowCreateGroupAsync(Guid companyId);
 
     Task<bool> ShowCreateLedgerAsync(Guid companyId);
+
+    Task<bool> ShowCreateVoucherAsync(Guid companyId);
 }
 
 internal sealed class AccountingDialogService : IAccountingDialogService
@@ -30,6 +32,14 @@ internal sealed class AccountingDialogService : IAccountingDialogService
     public async Task<bool> ShowCreateLedgerAsync(Guid companyId)
     {
         var window = _services.GetRequiredService<CreateLedgerWindow>();
+        window.Owner = System.Windows.Application.Current?.MainWindow;
+        await window.PrepareAsync(companyId);
+        return window.ShowDialog() == true;
+    }
+
+    public async Task<bool> ShowCreateVoucherAsync(Guid companyId)
+    {
+        var window = _services.GetRequiredService<CreateVoucherWindow>();
         window.Owner = System.Windows.Application.Current?.MainWindow;
         await window.PrepareAsync(companyId);
         return window.ShowDialog() == true;

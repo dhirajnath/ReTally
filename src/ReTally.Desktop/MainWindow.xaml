@@ -155,6 +155,14 @@
                                                     Tag="&#xE8F1;"
                                                     Content="Accounts"
                                                     Command="{Binding ShowAccountingCommand}" />
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE8A5;"
+                                                    Content="Vouchers"
+                                                    Command="{Binding ShowVouchersCommand}" />
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE9D2;"
+                                                    Content="Trial balance"
+                                                    Command="{Binding ShowTrialBalanceCommand}" />
                                         </StackPanel>
                                         <TextBlock Text="Navigate" Style="{StaticResource RibbonGroupLabel}" />
                                     </StackPanel>
@@ -163,6 +171,10 @@
                                 <Border Style="{StaticResource RibbonGroup}">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource RibbonButton}"
+                                                    Tag="&#xE792;"
+                                                    Content="Backup"
+                                                    Command="{Binding BackupDatabaseCommand}" />
                                             <Button Style="{StaticResource RibbonButton}"
                                                     Tag="&#xE710;"
                                                     Content="Open year"
@@ -347,13 +359,15 @@
                                      IsChecked="{Binding IsAccountingVisible, Mode=OneWay}"
                                      Command="{Binding ShowAccountingCommand}" />
                         <RadioButton Content="Vouchers"
+                                     GroupName="Nav"
                                      Style="{StaticResource NavItem}"
-                                     IsEnabled="False"
-                                     ToolTip="Arrives with the voucher entry step" />
+                                     IsChecked="{Binding IsVouchersVisible, Mode=OneWay}"
+                                     Command="{Binding ShowVouchersCommand}" />
                         <RadioButton Content="Trial balance"
+                                     GroupName="Nav"
                                      Style="{StaticResource NavItem}"
-                                     IsEnabled="False"
-                                     ToolTip="Arrives with the reports step" />
+                                     IsChecked="{Binding IsTrialBalanceVisible, Mode=OneWay}"
+                                     Command="{Binding ShowTrialBalanceCommand}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -412,6 +426,8 @@
                     <views:CompaniesView Visibility="{Binding IsCompaniesVisible, Converter={StaticResource BoolToVisibility}}" />
                     <views:FinancialYearsView Visibility="{Binding IsFinancialYearsVisible, Converter={StaticResource BoolToVisibility}}" />
                     <views:AccountingView Visibility="{Binding IsAccountingVisible, Converter={StaticResource BoolToVisibility}}" />
+                    <views:VouchersView Visibility="{Binding IsVouchersVisible, Converter={StaticResource BoolToVisibility}}" />
+                    <views:TrialBalanceView Visibility="{Binding IsTrialBalanceVisible, Converter={StaticResource BoolToVisibility}}" />
 
                     <Border Background="#99FFFFFF" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="Working..."

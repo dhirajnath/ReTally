@@ -3,6 +3,7 @@ using ReTally.Domain.Accounting;
 using ReTally.Domain.Auditing;
 using ReTally.Domain.Companies;
 using ReTally.Domain.FinancialYears;
+using ReTally.Domain.Vouchers;
 
 namespace ReTally.Infrastructure.Persistence;
 
@@ -23,6 +24,10 @@ public sealed class ReTallyDbContext : DbContext
     public DbSet<Ledger> Ledgers => Set<Ledger>();
 
     public DbSet<LedgerOpeningBalance> LedgerOpeningBalances => Set<LedgerOpeningBalance>();
+
+    public DbSet<Voucher> Vouchers => Set<Voucher>();
+
+    public DbSet<VoucherLine> VoucherLines => Set<VoucherLine>();
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
